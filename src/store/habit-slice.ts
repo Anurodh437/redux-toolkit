@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface Habit {
   id: string;
@@ -16,13 +16,49 @@ const initialState: HabitState = {
   habits: [],
 };
 
+const fetchHabits = createAsyncThunk("habits/fetchHabits", () => {
+  
+})
+
 const habitSlice = createSlice({
-  name: "habit",
+  name: "habits",
   initialState,
   reducers: {
-    addHabit: () => {},
+    addHabit: (
+      state,
+      action: PayloadAction<{ name: string; frequency: "daily" | "weekly" }>
+    ) => {
+      const newHabit: Habit = {
+        id: Date.now().toString(),
+        name: action.payload.name,
+        frequency: action.payload.frequency,
+        completedDates: [],
+        createdAt: new Date().toISOString(),
+      };
+
+      state.habits.push(newHabit);
+    },
+    togglehabit: (
+      state,
+      action: PayloadAction<{ id: string; date: string }>
+    ) => {
+      const habit = state.habits.find((h) => h.id === action.payload.id);
+      if (habit) {
+        const index = habit.completedDates.indexOf(action.payload.date);
+        if (index > -1) {
+          habit.completedDates.splice(index, 1);
+        } else {
+          habit.completedDates.push(action.payload.date);
+        }
+      }
+    },
+    removeHabit: (state, action: PayloadAction<string>) => {
+      state.habits = state.habits.filter(
+        (habit) => habit.id !== action.payload
+      );
+    },
   },
 });
 
-export const { addHabit } = habitSlice.actions;
+export const { addHabit, togglehabit, removeHabit } = habitSlice.actions;
 export default habitSlice.reducer;
